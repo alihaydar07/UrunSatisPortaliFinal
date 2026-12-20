@@ -1,0 +1,24 @@
+@model ContactMessage
+@{
+    ViewData["Title"] = "Mesaj Detayı";
+}
+<a asp-action="Index" class="btn btn-link px-0 mb-2"><i class="bi bi-arrow-left"></i> Mesajlar</a>
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card panel-card">
+            <div class="card-header">@Model.Subject</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <div>
+                        <strong>@Model.FullName</strong><br />
+                        <a href="mailto:@Model.Email">@Model.Email</a>
+                    </div>
+                    <small class="text-muted">@Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</small>
+                </div>
+                <p style="white-space: pre-line">@Model.Message</p>
+                <hr />
+                <a href="mailto:@Model.Email?subject=Re: @Uri.EscapeDataString(Model.Subject)" class="btn btn-primary btn-sm"><i class="bi bi-reply"></i> E-posta ile Yanıtla</a>
+            </div>
+        </div>
+    </div>
+</div>

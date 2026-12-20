@@ -1,0 +1,56 @@
+@model UserFormViewModel
+@{
+    var isNew = Model.Id == 0;
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span class="text-danger small" asp-validation-for="FullName"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span class="text-danger small" asp-validation-for="Email"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Password" class="form-label">@(isNew ? "Parola" : "Yeni Parola (boş bırakılırsa değişmez)")</label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <span class="text-danger small" asp-validation-for="Password"></span>
+            </div>
+            <div class="col-12 mb-3">
+                <label asp-for="Address" class="form-label"></label>
+                <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-12 mb-3">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <label class="form-label fw-semibold"><i class="bi bi-shield-lock me-1"></i>Roller (Yetkiler)</label>
+        <div class="d-grid gap-2">
+            @for (int i = 0; i < Model.Roles.Count; i++)
+            {
+                <label class="role-card d-flex gap-2 align-items-start">
+                    <input type="hidden" asp-for="Roles[i].Name" />
+                    <input asp-for="Roles[i].Selected" class="form-check-input mt-1" />
+                    <span>
+                        <strong>@Model.Roles[i].Name</strong><br />
+                        <small class="text-muted">@Model.Roles[i].Description</small>
+                    </span>
+                </label>
+            }
+        </div>
+    </div>
+</div>

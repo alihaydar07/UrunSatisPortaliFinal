@@ -1,0 +1,20 @@
+@model RoleViewModel
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    @if (Model.IsSystemRole)
+    {
+        <input asp-for="Name" class="form-control" readonly />
+        <small class="text-muted">Sistem rolünün adı değiştirilemez.</small>
+    }
+    else
+    {
+        <input asp-for="Name" class="form-control" />
+    }
+    <span class="text-danger small" asp-validation-for="Name"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span class="text-danger small" asp-validation-for="Description"></span>
+</div>

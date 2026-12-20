@@ -1,0 +1,86 @@
+@model List<UserListItemViewModel>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var currentRole = ViewBag.Role as string;
+    var allRoles = ViewBag.AllRoles as List<string> ?? new List<string>();
+    string RoleBadge(string r) => r == RoleNames.Admin ? "bg-dark" : r == RoleNames.Personel ? "bg-primary" : r == RoleNames.Uye ? "bg-light text-dark border" : "bg-info text-dark";
+}
+
+<div class="card panel-card">
+    <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+        <span>Kullanıcı Listesi (@Model.Count)</span>
+        <div class="d-flex flex-wrap gap-2">
+            <div class="btn-group btn-group-sm">
+                <a asp-action="Index" class="btn @(string.IsNullOrEmpty(currentRole) ? "btn-primary" : "btn-outline-primary")">Tümü</a>
+                @foreach (var r in allRoles)
+                {
+                    <a asp-action="Index" asp-route-role="@r" class="btn @(currentRole == r ? "btn-primary" : "btn-outline-primary")">@r</a>
+                }
+            </div>
+            <input type="search" id="tableSearch" class="form-control form-control-sm w-auto" placeholder="Tabloda ara..." />
+            <a asp-action="Add" class="btn btn-primary btn-sm text-nowrap"><i class="bi bi-person-plus"></i> Kullanıcı Ekle</a>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="dataTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Roller</th>
+                    <th>Sipariş</th>
+                    <th>Kayıt</th>
+                    <th>Aktif</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr id="row-@user.Id">
+                        <td>@user.Id</td>
+                        <td class="fw-semibold">
+                            @user.FullName
+                            @if (user.IsLockedOut)
+                            {
+                                <span class="badge bg-danger ms-1" title="Çok fazla hatalı giriş"><i class="bi bi-lock"></i> Kilitli</span>
+                            }
+                        </td>
+                        <td>@user.Email<br /><small class="text-muted">@user.Phone</small></td>
+                        <td>
+                            @foreach (var r in user.Roles)
+                            {
+                                <span class="badge @RoleBadge(r) me-1">@r</span>
+                            }
+                        </td>
+                        <td>@user.OrderCount</td>
+                        <td class="small">@user.CreatedDate.ToString("dd.MM.yyyy")</td>
+                        <td>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input js-toggle" type="checkbox" role="switch"
+                                       data-url="@Url.Action("ToggleStatus", "User", new { area = "Admin", id = user.Id })"
+                                       checked="@user.IsActive" />
+                            </div>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (user.IsLockedOut)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-warning js-post" data-remove-on-success="1"
+                                        data-url="@Url.Action("Unlock", "User", new { area = "Admin", id = user.Id })" title="Kilidi aç">
+                                    <i class="bi bi-unlock"></i>
+                                </button>
+                            }
+                            <a asp-action="Update" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Düzenle / Rol</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger js-delete"
+                                    data-url="@Url.Action("Delete", "User", new { area = "Admin", id = user.Id })"
+                                    data-row="#row-@user.Id" data-name="@user.FullName">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

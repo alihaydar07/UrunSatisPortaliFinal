@@ -1,0 +1,54 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card auth-card border-0 shadow">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-person-circle display-4 text-brand"></i>
+                        <h3 class="mt-2">Giriş Yap</h3>
+                        <p class="text-muted small">Hesabınıza giriş yaparak alışverişe devam edin.</p>
+                    </div>
+
+                    <form asp-controller="Account" asp-action="Login" method="post">
+                        <input type="hidden" asp-for="ReturnUrl" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" placeholder="ornek@mail.com" />
+                            <span class="text-danger small" asp-validation-for="Email"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" />
+                            <span class="text-danger small" asp-validation-for="Password"></span>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label"></label>
+                        </div>
+                        <button type="submit" class="btn btn-brand w-100">Giriş Yap</button>
+                    </form>
+
+                    <p class="text-center small mt-4 mb-0">
+                        Hesabınız yok mu? <a asp-action="Register">Hemen üye olun</a>
+                    </p>
+                </div>
+            </div>
+            <div class="alert alert-light border small mt-3">
+                <strong>Deneme hesapları:</strong><br />
+                Yönetici: admin@urunsatis.com / Admin123!<br />
+                Personel: personel@urunsatis.com / Personel123<br />
+                Üye: uye@urunsatis.com / 123456
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

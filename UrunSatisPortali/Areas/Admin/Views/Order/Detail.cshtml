@@ -1,0 +1,84 @@
+@model Order
+@{
+    ViewData["Title"] = "Sipariş Detayı";
+}
+<a asp-action="Index" class="btn btn-link px-0 mb-2"><i class="bi bi-arrow-left"></i> Siparişler</a>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card panel-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Sipariş #@Model.OrderNumber</span>
+                <span id="statusBadge" class="badge @Model.Status.GetBadgeClass()">@Model.Status.GetDisplayName()</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Ürün</th><th>Adet</th><th>Birim Fiyat</th><th class="text-end">Tutar</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td>
+                                    @if (item.Product != null)
+                                    {
+                                        <a asp-controller="Product" asp-action="Update" asp-route-id="@item.ProductId">@item.ProductName</a>
+                                    }
+                                    else
+                                    {
+                                        @item.ProductName
+                                    }
+                                </td>
+                                <td>@item.Quantity</td>
+                                <td>@item.UnitPrice.ToTL()</td>
+                                <td class="text-end">@item.LineTotal.ToTL()</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr><th colspan="3" class="text-end">Genel Toplam (kargo dahil)</th><th class="text-end">@Model.TotalAmount.ToTL()</th></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card panel-card mb-3">
+            <div class="card-header">Durum Güncelle</div>
+            <div class="card-body">
+                <select class="form-select js-order-status" data-badge="#statusBadge"
+                        data-url="@Url.Action("ChangeStatus", "Order", new { area = "Admin", id = Model.Id })"
+                        data-current="@((int)Model.Status)">
+                    @foreach (OrderStatus s in Enum.GetValues(typeof(OrderStatus)))
+                    {
+                        if (s == Model.Status)
+                        {
+                            <option value="@((int)s)" selected>@s.GetDisplayName()</option>
+                        }
+                        else
+                        {
+                            <option value="@((int)s)">@s.GetDisplayName()</option>
+                        }
+                    }
+                </select>
+                <small class="text-muted d-block mt-2">İptal edilen siparişlerin ürünleri otomatik olarak stoğa geri eklenir.</small>
+            </div>
+        </div>
+        <div class="card panel-card">
+            <div class="card-header">Müşteri &amp; Teslimat</div>
+            <div class="card-body small">
+                <p class="mb-1"><strong>Müşteri:</strong> @Model.AppUser?.FullName</p>
+                <p class="mb-1"><strong>E-posta:</strong> @Model.AppUser?.Email</p>
+                <hr />
+                <p class="mb-1"><strong>Alıcı:</strong> @Model.ReceiverName</p>
+                <p class="mb-1"><strong>Telefon:</strong> @Model.Phone</p>
+                <p class="mb-1"><strong>Adres:</strong> @Model.ShippingAddress</p>
+                @if (!string.IsNullOrEmpty(Model.Note))
+                {
+                    <p class="mb-0"><strong>Not:</strong> @Model.Note</p>
+                }
+                <hr />
+                <p class="mb-0 text-muted">Sipariş Tarihi: @Model.CreatedDate.ToString("dd.MM.yyyy HH:mm")</p>
+            </div>
+        </div>
+    </div>
+</div>

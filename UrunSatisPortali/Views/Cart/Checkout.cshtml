@@ -1,0 +1,75 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Siparişi Tamamla";
+}
+<div class="container py-4">
+    <h3 class="section-title">Siparişi Tamamla</h3>
+
+    <form asp-action="Checkout" method="post">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="mb-3"><i class="bi bi-geo-alt me-1"></i> Teslimat Bilgileri</h5>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ReceiverName" class="form-label"></label>
+                                <input asp-for="ReceiverName" class="form-control" />
+                                <span class="text-danger small" asp-validation-for="ReceiverName"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Phone" class="form-label"></label>
+                                <input asp-for="Phone" class="form-control" />
+                                <span class="text-danger small" asp-validation-for="Phone"></span>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label asp-for="ShippingAddress" class="form-label"></label>
+                                <textarea asp-for="ShippingAddress" class="form-control" rows="3"></textarea>
+                                <span class="text-danger small" asp-validation-for="ShippingAddress"></span>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label asp-for="Note" class="form-label"></label>
+                                <textarea asp-for="Note" class="form-control" rows="2" placeholder="Örn: Kapıcıya bırakılabilir"></textarea>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-2 mb-3"><i class="bi bi-credit-card me-1"></i> Ödeme Yöntemi</h5>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payment" id="payDoor" checked />
+                            <label class="form-check-label" for="payDoor">Kapıda Ödeme (Nakit / Kredi Kartı)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm summary-card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Sipariş Özeti</h5>
+                        <ul class="list-group list-group-flush mb-3">
+                            @foreach (var item in Model.Cart.Items)
+                            {
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span>@item.Product?.Name <small class="text-muted">x @item.Quantity</small></span>
+                                    <span>@((item.Quantity * (item.Product?.Price ?? 0)).ToTL())</span>
+                                </li>
+                            }
+                        </ul>
+                        <div class="d-flex justify-content-between mb-2"><span>Ara Toplam</span><span>@Model.Cart.SubTotal.ToTL()</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span>Kargo</span><span>@(Model.Cart.ShippingFee == 0 ? "Ücretsiz" : Model.Cart.ShippingFee.ToTL())</span></div>
+                        <hr />
+                        <div class="d-flex justify-content-between fs-5 fw-bold mb-3"><span>Toplam</span><span class="text-brand">@Model.Cart.Total.ToTL()</span></div>
+                        <button type="submit" class="btn btn-brand w-100 btn-lg"><i class="bi bi-bag-check me-1"></i> Siparişi Onayla</button>
+                        <a asp-action="Index" class="btn btn-link w-100 mt-1">Sepete Dön</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

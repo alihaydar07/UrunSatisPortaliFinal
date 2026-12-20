@@ -1,0 +1,56 @@
+@model ProductViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+<div class="row">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span class="text-danger small" asp-validation-for="Name"></span>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label asp-for="CategoryId" class="form-label"></label>
+                <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+                    <option value="">-- Seçiniz --</option>
+                </select>
+                <span class="text-danger small" asp-validation-for="CategoryId"></span>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label asp-for="Price" class="form-label"></label>
+                <input asp-for="Price" class="form-control" placeholder="Örn: 1299,90" />
+                <span class="text-danger small" asp-validation-for="Price"></span>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label asp-for="Stock" class="form-label"></label>
+                <input asp-for="Stock" class="form-control" />
+                <span class="text-danger small" asp-validation-for="Stock"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+            <span class="text-danger small" asp-validation-for="Description"></span>
+        </div>
+        <div class="d-flex gap-4 mb-3">
+            <div class="form-check form-switch">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-switch">
+                <input asp-for="IsFeatured" class="form-check-input" />
+                <label asp-for="IsFeatured" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Image" class="form-label"></label>
+        <div class="img-preview mb-2">
+            <img id="imgPreview" src="@(string.IsNullOrEmpty(Model.ExistingImagePath) ? "/img/no-image.svg" : Model.ExistingImagePath)" alt="" />
+        </div>
+        <input asp-for="Image" type="file" class="form-control" accept="image/*"
+               onchange="if (this.files[0]) document.getElementById('imgPreview').src = URL.createObjectURL(this.files[0])" />
+        <small class="text-muted">jpg, png, webp - en fazla 2 MB</small>
+        <span class="text-danger small d-block" asp-validation-for="Image"></span>
+    </div>
+</div>

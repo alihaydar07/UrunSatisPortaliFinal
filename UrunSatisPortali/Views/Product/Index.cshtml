@@ -1,0 +1,144 @@
+@model ShopViewModel
+@{
+    ViewData["Title"] = Model.CategoryName ?? "Ürünler";
+
+    // Sayfalama ve filtre linklerinde mevcut filtreleri korumak için
+    Dictionary<string, string> RouteFor(int page)
+    {
+        var d = new Dictionary<string, string> { ["page"] = page.ToString() };
+        if (Model.CategoryId.HasValue) d["categoryId"] = Model.CategoryId.Value.ToString();
+        if (!string.IsNullOrEmpty(Model.Search)) d["search"] = Model.Search;
+        if (!string.IsNullOrEmpty(Model.Sort)) d["sort"] = Model.Sort;
+        if (Model.MinPrice.HasValue) d["minPrice"] = Model.MinPrice.Value.ToString();
+        if (Model.MaxPrice.HasValue) d["maxPrice"] = Model.MaxPrice.Value.ToString();
+        return d;
+    }
+
+    var sorts = new Dictionary<string, string>
+    {
+        [""] = "En Yeniler",
+        ["popular"] = "En Çok Satanlar",
+        ["price_asc"] = "Fiyat (Artan)",
+        ["price_desc"] = "Fiyat (Azalan)",
+        ["name"] = "İsme Göre (A-Z)"
+    };
+}
+
+<div class="container py-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Ürünler</a></li>
+            @if (Model.CategoryName != null)
+            {
+                <li class="breadcrumb-item active">@Model.CategoryName</li>
+            }
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Sol menü: kategori + fiyat filtresi -->
+        <aside class="col-lg-3">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Kategoriler</div>
+                <div class="list-group list-group-flush">
+                    <a asp-action="Index" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort"
+                       class="list-group-item list-group-item-action @(Model.CategoryId == null ? "active" : "")">Tümü</a>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <a asp-action="Index" asp-route-categoryId="@c.Id" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort"
+                           class="list-group-item list-group-item-action @(Model.CategoryId == c.Id ? "active" : "")">
+                            <i class="bi @(c.Icon ?? "bi-tag") me-2"></i>@c.Name
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-semibold">Fiyat Aralığı</div>
+                <div class="card-body">
+                    <form method="get" asp-action="Index">
+                        <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                        <input type="hidden" name="search" value="@Model.Search" />
+                        <input type="hidden" name="sort" value="@Model.Sort" />
+                        <div class="d-flex gap-2 mb-2">
+                            <input type="number" name="minPrice" class="form-control form-control-sm" placeholder="En az" value="@Model.MinPrice" min="0" step="1" />
+                            <input type="number" name="maxPrice" class="form-control form-control-sm" placeholder="En çok" value="@Model.MaxPrice" min="0" step="1" />
+                        </div>
+                        <button type="submit" class="btn btn-brand btn-sm w-100">Uygula</button>
+                        @if (Model.MinPrice.HasValue || Model.MaxPrice.HasValue)
+                        {
+                            <a asp-action="Index" asp-route-categoryId="@Model.CategoryId" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort"
+                               class="btn btn-link btn-sm w-100">Fiyat filtresini temizle</a>
+                        }
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-lg-9">
+            <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                <input type="hidden" name="search" value="@Model.Search" />
+                <input type="hidden" name="minPrice" value="@Model.MinPrice" />
+                <input type="hidden" name="maxPrice" value="@Model.MaxPrice" />
+                <div>
+                    <h5 class="mb-0">@(Model.CategoryName ?? "Tüm Ürünler")</h5>
+                    <small class="text-muted">
+                        @Model.TotalCount ürün bulundu
+                        @if (!string.IsNullOrEmpty(Model.Search))
+                        {
+                            <span>— "<strong>@Model.Search</strong>" araması <a asp-action="Index" asp-route-categoryId="@Model.CategoryId">(temizle)</a></span>
+                        }
+                    </small>
+                </div>
+                <select name="sort" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                    @foreach (var opt in sorts)
+                    {
+                        if (opt.Key == (Model.Sort ?? ""))
+                        {
+                            <option value="@opt.Key" selected>@opt.Value</option>
+                        }
+                        else
+                        {
+                            <option value="@opt.Key">@opt.Value</option>
+                        }
+                    }
+                </select>
+            </form>
+
+            @if (Model.Products.Count == 0)
+            {
+                <div class="alert alert-warning"><i class="bi bi-search me-1"></i> Aradığınız kriterlere uygun ürün bulunamadı.</div>
+            }
+
+            <div class="row row-cols-2 row-cols-md-3 g-3">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="col"><partial name="_ProductCard" model="product" /></div>
+                }
+            </div>
+
+            <!-- Sayfalama -->
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-all-route-data="RouteFor(Model.Page - 1)">&laquo;</a>
+                        </li>
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.Page ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-all-route-data="RouteFor(i)">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-all-route-data="RouteFor(Model.Page + 1)">&raquo;</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>

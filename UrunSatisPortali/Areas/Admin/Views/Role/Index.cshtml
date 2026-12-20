@@ -1,0 +1,70 @@
+@model List<RoleListItemViewModel>
+@{
+    ViewData["Title"] = "Rol Yönetimi";
+}
+
+<div class="alert alert-light border small">
+    <i class="bi bi-info-circle text-primary me-1"></i>
+    <strong>Yetki yapısı:</strong>
+    <span class="badge bg-dark">Admin</span> tüm panel + kullanıcı/rol yönetimi,
+    <span class="badge bg-primary">Personel</span> ürün, kategori, sipariş, yorum ve mesaj yönetimi,
+    <span class="badge bg-secondary">Uye</span> sadece site tarafı (sepet, sipariş, favori, yorum).
+    Sistem rolleri silinemez; yeni roller ekleyip kullanıcılara atayabilirsiniz.
+</div>
+
+<div class="card panel-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Roller (@Model.Count)</span>
+        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Rol Ekle</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Rol Adı</th>
+                    <th>Açıklama</th>
+                    <th>Kullanıcı Sayısı</th>
+                    <th>Tür</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var role in Model)
+                {
+                    <tr id="row-@role.Id">
+                        <td>@role.Id</td>
+                        <td><i class="bi bi-shield-lock text-primary me-1"></i><strong>@role.Name</strong></td>
+                        <td class="small text-muted">@role.Description</td>
+                        <td>
+                            <a asp-controller="User" asp-action="Index" asp-route-role="@role.Name" class="badge bg-light text-dark border text-decoration-none">
+                                @role.UserCount kullanıcı
+                            </a>
+                        </td>
+                        <td>
+                            @if (role.IsSystemRole)
+                            {
+                                <span class="badge bg-secondary">Sistem</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-info text-dark">Özel</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Update" asp-route-id="@role.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Düzenle</a>
+                            @if (!role.IsSystemRole)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger js-delete"
+                                        data-url="@Url.Action("Delete", "Role", new { area = "Admin", id = role.Id })"
+                                        data-row="#row-@role.Id" data-name="@role.Name">
+                                    <i class="bi bi-trash"></i> Sil
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

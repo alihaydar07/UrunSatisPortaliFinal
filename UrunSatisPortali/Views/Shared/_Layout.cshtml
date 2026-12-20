@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TrendSepet</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body data-auth="@(User.Identity?.IsAuthenticated == true ? "1" : "0")">
+    @* AJAX istekleri için güvenlik (anti-forgery) anahtarı *@
+    <form id="__AjaxAntiForgeryForm" class="d-none">@Html.AntiForgeryToken()</form>
+
+    <div class="topbar small text-white-50 py-1 d-none d-md-block">
+        <div class="container d-flex justify-content-between">
+            <span><i class="bi bi-truck me-1"></i> 1.000 ₺ ve üzeri siparişlerde kargo ücretsiz!</span>
+            <span><i class="bi bi-telephone me-1"></i> 0850 000 00 00</span>
+        </div>
+    </div>
+
+    <header class="site-header sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white">
+            <div class="container">
+                <a class="navbar-brand brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-bag-heart-fill"></i> Trend<span>Sepet</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-3">
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Product" asp-action="Index">Ürünler</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="About">Hakkımızda</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Contact">İletişim</a></li>
+                    </ul>
+
+                    <form class="d-flex flex-grow-1 my-2 my-lg-0 search-form" method="get" asp-area="" asp-controller="Product" asp-action="Index">
+                        <input class="form-control" type="search" name="search" placeholder="Ürün, kategori ara..." value="@Context.Request.Query["search"]">
+                        <button class="btn btn-brand" type="submit"><i class="bi bi-search"></i></button>
+                    </form>
+
+                    <ul class="navbar-nav ms-lg-3 align-items-lg-center">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Favorite" asp-action="Index" title="Favorilerim">
+                                <i class="bi bi-heart fs-5"></i><span class="d-lg-none ms-2">Favorilerim</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link position-relative cart-link" asp-area="" asp-controller="Cart" asp-action="Index">
+                                <i class="bi bi-cart3 fs-5"></i>
+                                <span id="cartCount" class="badge rounded-pill bg-danger cart-badge">0</span>
+                                <span class="d-lg-none ms-2">Sepetim</span>
+                            </a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="bi bi-person-circle"></i> @User.GetFullName()
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                    @if (User.IsManager())
+                                    {
+                                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Yönetim Paneli</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-2"></i>Profilim</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Order" asp-action="Index"><i class="bi bi-box-seam me-2"></i>Siparişlerim</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Favorite" asp-action="Index"><i class="bi bi-heart me-2"></i>Favorilerim</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key me-2"></i>Parola Değiştir</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right"></i> Giriş</a></li>
+                            <li class="nav-item"><a class="btn btn-outline-brand btn-sm ms-lg-2" asp-area="" asp-controller="Account" asp-action="Register">Üye Ol</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="pb-5">
+        <div class="container mt-3">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle me-1"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <i class="bi bi-exclamation-triangle me-1"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+        </div>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer pt-5 pb-3">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5 class="brand text-white"><i class="bi bi-bag-heart-fill"></i> Trend<span>Sepet</span></h5>
+                    <p class="text-white-50 small">Binlerce ürün, güvenli ödeme ve hızlı teslimat ile online alışverişin kolay adresi.</p>
+                </div>
+                <div class="col-6 col-md-2">
+                    <h6 class="text-white">Kurumsal</h6>
+                    <ul class="list-unstyled small">
+                        <li><a asp-area="" asp-controller="Home" asp-action="About">Hakkımızda</a></li>
+                        <li><a asp-area="" asp-controller="Product" asp-action="Index">Tüm Ürünler</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Contact">İletişim</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-2">
+                    <h6 class="text-white">Hesabım</h6>
+                    <ul class="list-unstyled small">
+                        <li><a asp-area="" asp-controller="Account" asp-action="Profile">Profilim</a></li>
+                        <li><a asp-area="" asp-controller="Order" asp-action="Index">Siparişlerim</a></li>
+                        <li><a asp-area="" asp-controller="Favorite" asp-action="Index">Favorilerim</a></li>
+                        <li><a asp-area="" asp-controller="Cart" asp-action="Index">Sepetim</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-white">Neden TrendSepet?</h6>
+                    <ul class="list-unstyled small text-white-50">
+                        <li><i class="bi bi-shield-check me-1"></i> Güvenli alışveriş</li>
+                        <li><i class="bi bi-arrow-repeat me-1"></i> 14 gün içinde kolay iade</li>
+                        <li><i class="bi bi-headset me-1"></i> 7/24 müşteri desteği</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-secondary">
+            <p class="text-center text-white-50 small mb-0">&copy; @DateTime.Now.Year TrendSepet - İnternet Programcılığı I Proje Ödevi</p>
+        </div>
+    </footer>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

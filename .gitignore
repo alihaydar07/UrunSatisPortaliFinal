@@ -1,0 +1,18 @@
+## Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+TestResults/
+*.log
+
+## Yüklenen ürün görselleri (seed görselleri hariç)
+UrunSatisPortali/wwwroot/img/products/*
+!UrunSatisPortali/wwwroot/img/products/seed-*.svg
+!UrunSatisPortali/wwwroot/img/products/.gitkeep

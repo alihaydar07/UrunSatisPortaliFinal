@@ -1,0 +1,46 @@
+@model List<ContactMessage>
+@{
+    ViewData["Title"] = "Gelen Mesajlar";
+}
+
+<div class="card panel-card">
+    <div class="card-header">Mesajlar (@Model.Count) — <span class="text-danger">@Model.Count(m => !m.IsRead) okunmamış</span></div>
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info m-3">Henüz mesaj yok.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th></th><th>Gönderen</th><th>Konu</th><th>Tarih</th><th class="text-end">İşlem</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr id="row-@m.Id" class="@(m.IsRead ? "" : "fw-semibold")">
+                            <td style="width:30px">
+                                @if (!m.IsRead)
+                                {
+                                    <i class="bi bi-circle-fill text-primary small" title="Okunmadı"></i>
+                                }
+                            </td>
+                            <td>@m.FullName<br /><small class="text-muted fw-normal">@m.Email</small></td>
+                            <td><a asp-action="Detail" asp-route-id="@m.Id">@m.Subject</a></td>
+                            <td class="small text-nowrap">@m.CreatedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Detail" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> Oku</a>
+                                <button type="button" class="btn btn-sm btn-outline-danger js-delete"
+                                        data-url="@Url.Action("Delete", "Message", new { area = "Admin", id = m.Id })"
+                                        data-row="#row-@m.Id" data-name="@m.Subject">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

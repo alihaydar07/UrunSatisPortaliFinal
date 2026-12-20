@@ -1,0 +1,31 @@
+@model Category
+@{
+    var icons = new[] { "bi-tag", "bi-laptop", "bi-phone", "bi-bag", "bi-house", "bi-book", "bi-bicycle", "bi-controller", "bi-heart-pulse", "bi-cup-hot", "bi-gem", "bi-basket", "bi-tools", "bi-music-note-beamed", "bi-camera" };
+}
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span class="text-danger small" asp-validation-for="Name"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span class="text-danger small" asp-validation-for="Description"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Icon" class="form-label"></label>
+    <div class="input-group">
+        <span class="input-group-text"><i id="iconPreview" class="bi @(Model.Icon ?? "bi-tag")"></i></span>
+        <select asp-for="Icon" class="form-select" onchange="document.getElementById('iconPreview').className='bi ' + this.value">
+            @foreach (var icon in icons)
+            {
+                <option value="@icon">@icon.Replace("bi-", "")</option>
+            }
+        </select>
+    </div>
+</div>
+<div class="form-check form-switch mb-3">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label"></label>
+</div>

@@ -1,0 +1,8 @@
+﻿Derleme şu saatte başlatıldı: 00:24...
+1>------ Derleme başladı: Proje: UrunSatisPortali, Yapılandırma: Debug Any CPU ------
+1>  Yapıyı hızlandırmak için çözümleyiciler atlanıyor. Çözümleyicileri çalıştırmak için 'Oluştur' veya 'Yeniden Oluştur' 
+1>  komutunu çalıştırabilirsiniz.
+1>  UrunSatisPortali -> C:\Users\EXCALIBUR\OneDrive\Desktop\UrunSatisPortali-Final\UrunSatisPortali\UrunSatisPortali\bin\
+1>  Debug\net10.0\UrunSatisPortali.dll
+========== Derleme: 1 başarılı, 0 başarısız, 0 güncel, 0 atlandı ==========
+========== Derleme şu saatte tamamlandı: 00:24 ve 02,232 saniye sürdü ==========

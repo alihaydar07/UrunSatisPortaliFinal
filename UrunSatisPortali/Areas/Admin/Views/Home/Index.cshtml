@@ -1,0 +1,204 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Büyük sayaç kartları (SignalR ile canlı güncellenir) -->
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card bg-grad-1">
+            <div><span>Toplam Ciro</span><h3 data-stat="totalRevenue">@Model.TotalRevenue.ToTL()</h3><small>Bugün: <span data-stat="todayRevenue">@Model.TodayRevenue.ToTL()</span></small></div>
+            <i class="bi bi-currency-exchange"></i>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Order" asp-action="Index" class="stat-card bg-grad-2">
+            <div><span>Siparişler</span><h3 data-stat="orderCount">@Model.OrderCount</h3><small><span data-stat="pendingOrders">@Model.PendingOrderCount</span> bekleyen</small></div>
+            <i class="bi bi-receipt"></i>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a asp-controller="Product" asp-action="Index" class="stat-card bg-grad-3">
+            <div><span>Ürünler</span><h3 data-stat="productCount">@Model.ProductCount</h3><small><span data-stat="categoryCount">@Model.CategoryCount</span> kategori</small></div>
+            <i class="bi bi-box"></i>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card bg-grad-4">
+            <div><span>Üyeler</span><h3 data-stat="userCount">@Model.UserCount</h3><small><span data-stat="onlineMembers">0</span> üye çevrimiçi</small></div>
+            <i class="bi bi-people"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Küçük sayaçlar -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-mini">
+            <i class="bi bi-broadcast bg-success-subtle text-success"></i>
+            <div><h5 data-stat="onlineVisitors">0</h5><small>Şu an sitede (canlı)</small></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Review" asp-action="Index" asp-route-approved="false" class="stat-mini">
+            <i class="bi bi-star-half bg-warning-subtle text-warning"></i>
+            <div><h5 data-stat="pendingReviews">@Model.PendingReviewCount</h5><small>Onay bekleyen yorum</small></div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Message" asp-action="Index" class="stat-mini">
+            <i class="bi bi-envelope bg-danger-subtle text-danger"></i>
+            <div><h5 data-stat="unreadMessages">@Model.UnreadMessageCount</h5><small>Okunmamış mesaj</small></div>
+        </a>
+    </div>
+</div>
+
+<!-- Grafikler -->
+<div class="row g-3 mb-3">
+    <div class="col-xl-8">
+        <div class="card panel-card h-100">
+            <div class="card-header">Son 7 Günlük Satışlar</div>
+            <div class="card-body"><div class="chart-box"><canvas id="salesChart"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card panel-card h-100">
+            <div class="card-header">Sipariş Durumları</div>
+            <div class="card-body"><div class="chart-box"><canvas id="statusChart"></canvas></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card panel-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Son Siparişler <span class="badge bg-success-subtle text-success ms-1"><i class="bi bi-lightning-charge"></i> canlı</span></span>
+                <a asp-controller="Order" asp-action="Index" class="small">Tümü</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Sipariş No</th><th>Müşteri</th><th>Tarih</th><th>Tutar</th><th>Durum</th></tr></thead>
+                    <tbody id="latestOrders">
+                        @if (!Model.LatestOrders.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">Henüz sipariş yok.</td></tr>
+                        }
+                        @foreach (var o in Model.LatestOrders)
+                        {
+                            <tr>
+                                <td><a asp-controller="Order" asp-action="Detail" asp-route-id="@o.Id">@o.OrderNumber</a></td>
+                                <td>@o.AppUser?.FullName</td>
+                                <td>@o.CreatedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@o.TotalAmount.ToTL()</td>
+                                <td><span class="badge @o.Status.GetBadgeClass()">@o.Status.GetDisplayName()</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card panel-card mb-3">
+            <div class="card-header"><i class="bi bi-fire text-danger me-1"></i> En Çok Satanlar</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var p in Model.BestSellers)
+                {
+                    <li class="list-group-item d-flex align-items-center gap-2">
+                        <img src="@p.ImageOrDefault()" class="thumb" alt="" />
+                        <span class="flex-grow-1">@p.Name</span>
+                        <span class="text-muted small">@p.Price.ToTL()</span>
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class="card panel-card">
+            <div class="card-header"><i class="bi bi-exclamation-triangle text-warning me-1"></i> Kritik Stok (≤ 5)</div>
+            <ul class="list-group list-group-flush">
+                @if (!Model.LowStockProducts.Any())
+                {
+                    <li class="list-group-item text-muted">Kritik stokta ürün yok.</li>
+                }
+                @foreach (var p in Model.LowStockProducts)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a asp-controller="Product" asp-action="Update" asp-route-id="@p.Id">@p.Name</a>
+                        <span class="badge @(p.Stock == 0 ? "bg-danger" : "bg-warning text-dark")">@p.Stock adet</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+    <script>
+        Chart.defaults.font.family = "Poppins, system-ui, sans-serif";
+
+        // İlk açılış verileri (sunucudan)
+        var salesChart = new Chart(document.getElementById("salesChart"), {
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailySales.Select(d => d.Day.ToString("dd.MM")))),
+                datasets: [
+                    {
+                        type: "bar", label: "Ciro (₺)", yAxisID: "y",
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailySales.Select(d => d.Total))),
+                        backgroundColor: "rgba(79,70,229,.75)", borderRadius: 6
+                    },
+                    {
+                        type: "line", label: "Sipariş Adedi", yAxisID: "y1",
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DailySales.Select(d => d.Count))),
+                        borderColor: "#f59e0b", backgroundColor: "#f59e0b", tension: .35
+                    }
+                ]
+            },
+            options: {
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, ticks: { callback: function (v) { return v.toLocaleString("tr-TR") + " ₺"; } } },
+                    y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, ticks: { precision: 0 } }
+                }
+            }
+        });
+
+        var statusChart = new Chart(document.getElementById("statusChart"), {
+            type: "doughnut",
+            data: {
+                labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusCounts.Keys.Select(k => k.GetDisplayName()))),
+                datasets: [{
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.StatusCounts.Values)),
+                    backgroundColor: ["#f59e0b", "#0ea5e9", "#4f46e5", "#22c55e", "#ef4444"]
+                }]
+            },
+            options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+        });
+
+        // SignalR "DashboardChanged" -> admin.js istatistikleri çeker -> bu olay tetiklenir
+        $(document).on("stats:updated", function (e, data) {
+            salesChart.data.labels = data.sales.labels;
+            salesChart.data.datasets[0].data = data.sales.totals;
+            salesChart.data.datasets[1].data = data.sales.counts;
+            salesChart.update();
+
+            statusChart.data.datasets[0].data = data.statuses.values;
+            statusChart.update();
+
+            // Son siparişler tablosunu yeniden çiz
+            var $tbody = $("#latestOrders").empty();
+            if (!data.latestOrders.length) {
+                $tbody.append('<tr><td colspan="5" class="text-center text-muted py-4">Henüz sipariş yok.</td></tr>');
+            }
+            data.latestOrders.forEach(function (o) {
+                var $tr = $("<tr></tr>");
+                $tr.append($("<td></td>").append($("<a></a>").attr("href", "/Admin/Order/Detail/" + o.id).text(o.number)));
+                $tr.append($("<td></td>").text(o.customer || ""));
+                $tr.append($("<td></td>").text(o.date));
+                $tr.append($("<td></td>").text(o.total));
+                $tr.append($("<td></td>").append($('<span class="badge"></span>').addClass(o.badge).text(o.status)));
+                $tbody.append($tr);
+            });
+        });
+    </script>
+}

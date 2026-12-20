@@ -1,0 +1,217 @@
+@model ProductDetailViewModel
+@{
+    var p = Model.Product;
+    ViewData["Title"] = p.Name;
+    var reviews = p.Reviews.Where(r => r.IsApproved).OrderByDescending(r => r.CreatedDate).ToList();
+}
+
+<div class="container py-3">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index" asp-route-categoryId="@p.CategoryId">@p.Category?.Name</a></li>
+            <li class="breadcrumb-item active">@p.Name</li>
+        </ol>
+    </nav>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="detail-img">
+                        <img src="@p.ImageOrDefault()" alt="@p.Name" class="img-fluid" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <span class="badge bg-light text-dark border mb-2">@p.Category?.Name</span>
+                    <h2 class="fw-bold">@p.Name</h2>
+
+                    <a href="#reviews" class="rating d-inline-block mb-2">
+                        @Html.Raw(Model.AverageRating.Stars())
+                        <span class="text-muted ms-1 small">
+                            @(reviews.Any() ? $"{Model.AverageRating:0.0} ({reviews.Count} değerlendirme)" : "Henüz değerlendirilmedi")
+                        </span>
+                    </a>
+
+                    <div class="price display-6 my-3">@p.Price.ToTL()</div>
+
+                    @if (p.Stock == 0)
+                    {
+                        <p class="text-danger fw-semibold"><i class="bi bi-x-circle"></i> Stokta yok</p>
+                    }
+                    else if (p.Stock <= 5)
+                    {
+                        <p class="text-warning fw-semibold"><i class="bi bi-exclamation-circle"></i> Tükenmek üzere! Son @p.Stock ürün</p>
+                    }
+                    else
+                    {
+                        <p class="text-success fw-semibold"><i class="bi bi-check-circle"></i> Stokta var</p>
+                    }
+
+                    <div class="d-flex gap-2 align-items-center my-4">
+                        <div class="input-group qty-group">
+                            <button class="btn btn-outline-secondary btn-qty" type="button" data-step="-1">-</button>
+                            <input type="number" id="qty" class="form-control text-center" value="1" min="1" max="@p.Stock" disabled="@(p.Stock == 0)" />
+                            <button class="btn btn-outline-secondary btn-qty" type="button" data-step="1">+</button>
+                        </div>
+                        <button type="button" class="btn btn-brand btn-lg flex-grow-1 btn-add-cart" data-id="@p.Id" data-qty-input="#qty" disabled="@(p.Stock == 0)">
+                            <i class="bi bi-cart-plus me-1"></i> Sepete Ekle
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-lg btn-fav-detail @(Model.IsFavorite ? "active" : "")" data-id="@p.Id" title="Favorilere ekle">
+                            <i class="bi @(Model.IsFavorite ? "bi-heart-fill" : "bi-heart")"></i>
+                        </button>
+                    </div>
+
+                    <ul class="list-unstyled small text-muted">
+                        <li><i class="bi bi-truck me-2"></i>1.000 ₺ üzeri ücretsiz kargo</li>
+                        <li><i class="bi bi-arrow-repeat me-2"></i>14 gün içinde ücretsiz iade</li>
+                        <li><i class="bi bi-shield-check me-2"></i>Güvenli ödeme</li>
+                    </ul>
+                </div>
+            </div>
+
+            <ul class="nav nav-tabs mt-4" role="tablist">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabDesc" type="button">Ürün Açıklaması</button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#reviews" type="button">Değerlendirmeler (@reviews.Count)</button></li>
+            </ul>
+            <div class="tab-content border border-top-0 rounded-bottom p-4">
+                <div class="tab-pane fade show active" id="tabDesc">
+                    <p class="text-secondary mb-0" style="white-space: pre-line">@p.Description</p>
+                </div>
+
+                <div class="tab-pane fade" id="reviews">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-light rounded">
+                                <div class="display-5 fw-bold">@Model.AverageRating.ToString("0.0")</div>
+                                <div class="rating fs-5">@Html.Raw(Model.AverageRating.Stars())</div>
+                                <small class="text-muted">@reviews.Count değerlendirme</small>
+                            </div>
+
+                            <div class="mt-3">
+                                @if (User.Identity?.IsAuthenticated != true)
+                                {
+                                    <p class="small text-muted">Değerlendirme yapmak için <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">giriş yapın</a>.</p>
+                                }
+                                else if (Model.HasReviewed)
+                                {
+                                    <div class="alert alert-info small mb-0">Bu ürünü değerlendirdiniz. Teşekkürler!</div>
+                                }
+                                else if (!Model.CanReview)
+                                {
+                                    <div class="alert alert-light border small mb-0">Sadece satın aldığınız ürünleri değerlendirebilirsiniz.</div>
+                                }
+                                else
+                                {
+                                    <form id="reviewForm">
+                                        <input type="hidden" name="productId" value="@p.Id" />
+                                        <input type="hidden" name="rating" id="ratingInput" value="0" />
+                                        <label class="form-label small fw-semibold">Puanınız</label>
+                                        <div class="star-input fs-4 mb-2">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="bi bi-star" data-value="@i"></i>
+                                            }
+                                        </div>
+                                        <textarea name="comment" class="form-control mb-2" rows="3" placeholder="Ürün hakkındaki düşünceleriniz (en az 10 karakter)"></textarea>
+                                        <button type="submit" class="btn btn-brand btn-sm w-100">Değerlendirmeyi Gönder</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            @if (!reviews.Any())
+                            {
+                                <p class="text-muted">Bu ürün için henüz değerlendirme yapılmamış.</p>
+                            }
+                            @foreach (var r in reviews)
+                            {
+                                <div class="review-item">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>@r.AppUser?.FullName</strong>
+                                        <small class="text-muted">@r.CreatedDate.TimeAgo()</small>
+                                    </div>
+                                    <div class="rating small">@Html.Raw(((double)r.Rating).Stars())</div>
+                                    <p class="mb-0 mt-1">@r.Comment</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.RelatedProducts.Any())
+    {
+        <h4 class="section-title mt-5">Benzer Ürünler</h4>
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            @foreach (var product in Model.RelatedProducts)
+            {
+                <div class="col"><partial name="_ProductCard" model="product" /></div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Adet artır / azalt
+        $(".btn-qty").on("click", function () {
+            var input = $("#qty");
+            var val = parseInt(input.val() || "1") + parseInt($(this).data("step"));
+            var max = parseInt(input.attr("max"));
+            if (val < 1) val = 1;
+            if (val > max) val = max;
+            input.val(val);
+        });
+
+        // Yıldız seçimi
+        $(".star-input i").on("mouseenter", function () {
+            var v = $(this).data("value");
+            $(".star-input i").each(function () {
+                $(this).toggleClass("bi-star-fill", $(this).data("value") <= v).toggleClass("bi-star", $(this).data("value") > v);
+            });
+        }).on("click", function () {
+            $("#ratingInput").val($(this).data("value"));
+        });
+        $(".star-input").on("mouseleave", function () {
+            var v = parseInt($("#ratingInput").val());
+            $(".star-input i").each(function () {
+                $(this).toggleClass("bi-star-fill", $(this).data("value") <= v).toggleClass("bi-star", $(this).data("value") > v);
+            });
+        });
+
+        // AJAX: değerlendirme gönder
+        $("#reviewForm").on("submit", function (e) {
+            e.preventDefault();
+            var $form = $(this);
+            if ($("#ratingInput").val() === "0") { showToast("Lütfen yıldız seçerek puan verin.", "warning"); return; }
+            $form.find("button").prop("disabled", true);
+            $.post("@Url.Action("AddReview", "Product")", $form.serialize())
+                .done(function (res) {
+                    if (res.success) {
+                        showToast(res.message, "success");
+                        $form.replaceWith('<div class="alert alert-success small mb-0">' + res.message + '</div>');
+                    } else {
+                        showToast(res.message, "danger");
+                        $form.find("button").prop("disabled", false);
+                    }
+                })
+                .fail(function () {
+                    showToast("Bir hata oluştu.", "danger");
+                    $form.find("button").prop("disabled", false);
+                });
+        });
+
+        // Değerlendirme sekmesine link ile gelindiyse sekmeyi aç
+        if (location.hash === "#reviews") {
+            bootstrap.Tab.getOrCreateInstance(document.querySelector('[data-bs-target="#reviews"]')).show();
+        }
+        $('a[href="#reviews"]').on("click", function (e) {
+            e.preventDefault();
+            bootstrap.Tab.getOrCreateInstance(document.querySelector('[data-bs-target="#reviews"]')).show();
+            document.getElementById("reviews").scrollIntoView({ behavior: "smooth" });
+        });
+    </script>
+}
