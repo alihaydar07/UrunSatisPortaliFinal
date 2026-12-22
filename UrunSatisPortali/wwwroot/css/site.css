@@ -85,6 +85,7 @@ a:hover { color: var(--brand); }
 
 /* Footer */
 .site-footer { background: var(--dark); }
+.site-footer .brand { color: #fff !important; }
 .site-footer a { color: rgba(255,255,255,.6); }
 .site-footer a:hover { color: #fff; }
 

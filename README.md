@@ -212,7 +212,6 @@ Yalnızca Admin görebilir. Yeni rol eklenebilir. Admin, Personel ve Uye sistem 
 1. `UrunSatisPortali.slnx` dosyasını **Visual Studio 2026** ile açın (NuGet paketleri otomatik iner).
 2. **Tools > NuGet Package Manager > Package Manager Console** açın, üstteki *Default project* kutusunda `UrunSatisPortali` seçili olsun:
    ```
-   Add-Migration InitialCreate
    Update-Database
    ```
 3. `F5` ile çalıştırın.
@@ -257,8 +256,7 @@ Yönetim paneli: **/Admin**
 | **SignalR** (yönetici paneli) | `Hubs/NotificationHub.cs`, `Services/NotificationService.cs`, `wwwroot/js/admin.js` |
 | **ASP.NET Identity** | `AppUser : IdentityUser<int>`, `AppRole : IdentityRole<int>`, `AppDbContext : IdentityDbContext`, `AddIdentity` (Program.cs), Türkçe hata mesajları, hesap kilitleme |
 | **Rol (yetki) yönetimi** | `Areas/Admin/Controllers/RoleController.cs` (rol ekle/düzenle/sil), `UserController.cs` (kullanıcıya rol atama), Admin / Personel / Uye yetki ayrımı |
-| GitHub | Aşağıda |
-| YouTube videosu | `VIDEO_METNI.md` dosyasındaki akışı takip edin |
+| GitHub | [alihaydar07/UrunSatisPortaliFinal](https://github.com/alihaydar07/UrunSatisPortaliFinal) |
 
 ### SignalR ile neler canlı?
 
@@ -285,27 +283,6 @@ UrunSatisPortali/
 ├── Views/                   Kullanıcı arayüzü
 └── wwwroot/                 css, js, görseller, kütüphaneler (bootstrap, icons, signalr, chart.js)
 ```
-
----
-
-## GitHub'a yükleme / güncelleme
-
-Vizede depo oluşturduysanız, eski proje klasörünün içindeki `.git` klasörünü bu yeni klasöre kopyalayın, sonra:
-```bash
-git add .
-git commit -m "Final: Identity, rol yönetimi, SignalR, kullanıcı arayüzü"
-git push
-```
-İlk kez yüklüyorsanız:
-```bash
-git init
-git add .
-git commit -m "Ürün Satış Portalı - final"
-git branch -M main
-git remote add origin https://github.com/KULLANICI_ADINIZ/UrunSatisPortali.git
-git push -u origin main
-```
-(Visual Studio'da: **Git > Commit or Stash** ve **Git > Push** menüleri de kullanılabilir.)
 
 ---
 
