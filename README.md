@@ -7,6 +7,112 @@ ASP.NET Core MVC (.NET 10), Entity Framework Core (Code-First), SQL Server, Repo
 
 ---
 
+## Projenin anlatımı
+
+### Projenin amacı
+
+TrendSepet, bir mağazanın ürünlerini internetten satabildiği bir e-ticaret sitesidir. İki bölümden oluşur:
+
+- **Kullanıcı arayüzü:** Ziyaretçiler ürünlere bakar; üyeler sepete ürün ekler, sipariş verir, favori listesi tutar ve satın aldığı ürüne yorum yapar.
+- **Yönetim paneli (`/Admin`):** Mağaza çalışanları ürün, kategori, sipariş, yorum ve mesajları yönetir. Kullanıcıları ve rolleri yalnızca Admin yönetir.
+
+### Projenin çalışma mantığı
+
+Proje MVC yapısındadır. Tarayıcıdan gelen istek şu yolu izler:
+
+```mermaid
+flowchart LR
+    T[Tarayıcı] -->|istek| C[Controller]
+    C --> R[Repository]
+    R --> D[AppDbContext<br/>EF Core]
+    D --> S[(SQL Server)]
+    C -->|ViewModel| V[View - Razor]
+    V -->|HTML| T
+    C --> N[NotificationService]
+    N -->|SignalR| T
+```
+
+- **Controller** isteği karşılar, kuralları kontrol eder ve sonucu View'a ya da AJAX isteklerinde JSON olarak tarayıcıya gönderir.
+- **Repository** veritabanı sorgularını controller'dan ayırır. Ekleme, güncelleme, silme ve listeleme gibi ortak işlemler `GenericRepository<T>` içinde bir kez yazılmıştır; diğer repository'ler bu sınıftan türer ve yalnızca kendilerine özel sorguları ekler.
+- **ViewModel** sayfanın ihtiyaç duyduğu verileri tek bir sınıfta toplar. Örneğin sepetin ara toplamı, kargo ücreti ve genel toplamı `CartViewModel` içinde hesaplanır.
+
+### Veritabanı tabloları ve ilişkileri
+
+Veritabanı Code-First yaklaşımıyla, C# sınıflarından migration ile oluşturulur.
+
+```mermaid
+erDiagram
+    Category ||--o{ Product : "içerir"
+    AppUser ||--o{ Order : "verir"
+    Order ||--|{ OrderItem : "satırları"
+    Product ||--o{ OrderItem : "satılır"
+    AppUser ||--o{ CartItem : "sepeti"
+    Product ||--o{ CartItem : "sepette"
+    AppUser ||--o{ Favorite : "favorileri"
+    Product ||--o{ Favorite : "favoride"
+    AppUser ||--o{ Review : "yazar"
+    Product ||--o{ Review : "yorumları"
+    AppUser }o--o{ AppRole : "rolleri"
+```
+
+| Tablo | Görevi |
+|---|---|
+| Category | Ürün kategorileri |
+| Product | Ürün adı, açıklama, fiyat, stok, görsel, aktif ve öne çıkan bilgisi |
+| Order / OrderItem | Sipariş ve siparişin ürün satırları. Ürün adı ve fiyatı sipariş anındaki haliyle saklanır; fiyat sonradan değişse de eski sipariş bozulmaz |
+| CartItem | Üyenin sepetindeki ürünler |
+| Favorite | Üyenin favorileri. Aynı ürün iki kez eklenemez (benzersiz indeks) |
+| Review | Yıldız ve yorum; yönetici onayından sonra yayınlanır |
+| ContactMessage | İletişim formundan gelen mesajlar |
+| AppUser / AppRole | Identity'nin kullanıcı ve rol tabloları |
+
+Siparişi olan ürün ve kullanıcı ile ürünü olan kategori silinemez (`DeleteBehavior.Restrict`). Böylece geçmiş kayıtlar korunur.
+
+### Kullanıcı arayüzü
+
+| Sayfa | Ne yapar? |
+|---|---|
+| Ana sayfa | Öne çıkan, yeni ve çok satan ürünler ile kategoriler |
+| Ürünler | Kategori, arama ve fiyat aralığı filtresi; fiyata, ada ve popülerliğe göre sıralama; sayfa başına 9 ürün |
+| Ürün detayı | Ürün bilgileri, onaylı yorumlar, ortalama puan ve benzer ürünler |
+| Sepet | Adet değiştirme ve silme AJAX ile yapılır, toplam sayfa yenilenmeden güncellenir. 1.000 ₺ ve üzeri siparişte kargo ücretsiz, altında 49,90 ₺'dir |
+| Sipariş verme | Alıcı ve adres bilgileri alınır, stok son kez kontrol edilir |
+| Siparişlerim | Sipariş geçmişi ve durumu. Yalnızca "Beklemede" olan sipariş iptal edilebilir |
+| Favorilerim | Beğenilen ürünlerin listesi |
+| Hesap | Kayıt, giriş, profil ve parola değiştirme |
+| İletişim | Gönderilen mesaj yönetim paneline düşer |
+
+### Yönetim paneli
+
+| Sayfa | Ne yapar? | Kim girebilir? |
+|---|---|---|
+| Dashboard | Ciro, sipariş ve üye sayıları, son 7 günün satış grafiği, sipariş durumları, azalan stoklar | Admin, Personel |
+| Kategoriler, Ürünler | Ekleme, düzenleme, silme, aktif/pasif yapma, ürün görseli yükleme | Admin, Personel |
+| Siparişler | Sipariş detayı ve durum değiştirme | Admin, Personel |
+| Yorumlar | Yorum onaylama ve silme | Admin, Personel |
+| Mesajlar | İletişim mesajlarını okuma ve silme | Admin, Personel |
+| Kullanıcılar | Ekleme, rol atama, pasif yapma, kilit açma | Yalnızca Admin |
+| Roller | Rol ekleme, düzenleme, silme. Admin, Personel ve Uye rolleri silinemez | Yalnızca Admin |
+
+### Örnek akış: Bir sipariş verildiğinde ne olur?
+
+1. Üye "Siparişi tamamla" dediğinde `CartController.Checkout` ürünlerin hâlâ satışta olduğunu ve stoğun yettiğini kontrol eder.
+2. `OrderRepository.CreateFromCart` siparişi kaydeder, stoktan düşer ve sepeti boşaltır. Bu işlemler tek bir **transaction** içindedir; biri başarısız olursa hiçbiri kaydedilmez.
+3. `NotificationService`, SignalR ile yönetim paneline "Yeni sipariş" bildirimi gönderir. Stok 5 veya altına düştüyse "Kritik stok" uyarısı da gider.
+4. Açık olan Dashboard, sayaçlarını ve grafiklerini sayfa yenilenmeden günceller.
+5. Yönetici sipariş durumunu değiştirdiğinde müşteriye anlık bildirim gider. Sipariş iptal edilirse ürünler stoğa geri eklenir.
+
+### Güvenlik
+
+- Parolalar düz metin olarak değil, Identity tarafından **hash**'lenerek saklanır.
+- 5 hatalı giriş denemesinde hesap 5 dakika kilitlenir.
+- Sayfalara erişim `[Authorize]` ve `[Authorize(Roles = ...)]` ile sınırlandırılır.
+- Formlar ve AJAX istekleri `ValidateAntiForgeryToken` ile CSRF saldırılarına karşı korunur.
+- Üye yalnızca kendi siparişlerini görebilir; başkasının sipariş numarasını denerse "bulunamadı" sayfası açılır.
+- Yalnızca ürünü sipariş etmiş üyeler yorum yapabilir ve her ürüne bir kez yorum yazabilir.
+
+---
+
 ## Kurulum
 
 1. `UrunSatisPortali.slnx` dosyasını **Visual Studio 2026** ile açın (NuGet paketleri otomatik iner).
