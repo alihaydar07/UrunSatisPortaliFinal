@@ -1,5 +1,7 @@
 # TrendSepet – Ürün Satış Portalı
 
+**Hazırlayan:** Ali Haydar Aydın
+
 İnternet Programcılığı I dersi proje ödevi — Konu 6: **Ürün Satış Portalı**
 
 ASP.NET Core MVC (.NET 10), Entity Framework Core (Code-First), SQL Server, Repository deseni,
