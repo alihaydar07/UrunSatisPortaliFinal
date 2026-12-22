@@ -113,6 +113,100 @@ Siparişi olan ürün ve kullanıcı ile ürünü olan kategori silinemez (`Dele
 
 ---
 
+## Ekran görüntüleri
+
+Görüntüler proje çalıştırılarak, deneme hesapları ve örnek verilerle alınmıştır.
+
+### Kullanıcı arayüzü görüntüleri
+
+#### Ana sayfa
+
+Sitenin giriş sayfası. Üst menüde arama kutusu, favoriler, sepet ve hesap menüsü bulunur. Sayfanın devamında kategoriler ve ürünler listelenir.
+
+![Ana sayfa](docs/ekran-goruntuleri/01-ana-sayfa.jpg)
+
+#### Ürünler
+
+Sol tarafta kategori ve fiyat aralığı filtresi, sağ üstte sıralama seçeneği vardır. Stoğu azalan ürünlerde "Son 3 ürün" gibi bir uyarı görünür.
+
+![Ürünler](docs/ekran-goruntuleri/02-urunler.jpg)
+
+#### Ürün detayı ve sepete ekleme
+
+"Sepete Ekle" düğmesine basılınca istek AJAX ile gönderilir. Sayfa yenilenmeden sağ altta bildirim çıkar ve üstteki sepet sayısı artar.
+
+![Ürün detayı ve sepete ekleme](docs/ekran-goruntuleri/03-urun-detay-sepete-ekle.jpg)
+
+#### Giriş
+
+Giriş işlemi ASP.NET Identity ile yapılır. Yönetici ve personel girişten sonra yönetim paneline, üyeler ana sayfaya yönlendirilir.
+
+![Giriş](docs/ekran-goruntuleri/04-giris.jpg)
+
+#### Sepet
+
+Adet değiştirilebilir ve ürün silinebilir. Bu örnekte toplam 1.000 ₺'yi geçtiği için kargo ücretsizdir.
+
+![Sepet](docs/ekran-goruntuleri/05-sepet.jpg)
+
+#### Siparişi tamamlama
+
+Alıcı adı, telefon ve adres üyenin profilinden otomatik gelir, istenirse değiştirilebilir.
+
+![Siparişi tamamlama](docs/ekran-goruntuleri/06-siparisi-tamamla.jpg)
+
+#### Sipariş onayı
+
+Sipariş kaydedildikten sonra üyeye sipariş numarası ve toplam tutar gösterilir.
+
+![Sipariş onayı](docs/ekran-goruntuleri/07-siparis-alindi.jpg)
+
+#### Siparişlerim
+
+Üye geçmiş siparişlerini ve durumlarını görür. Az önce verilen sipariş listenin başında "Beklemede" olarak yer alır.
+
+![Siparişlerim](docs/ekran-goruntuleri/08-siparislerim.jpg)
+
+### Yönetim paneli görüntüleri
+
+#### Dashboard
+
+Ciro, sipariş, ürün ve üye sayıları ile satış ve sipariş durumu grafikleri. Yukarıda verilen 1.299,90 ₺'lik sipariş bugünün cirosuna yansımıştır. Sol alttaki "Canlı bağlantı aktif" yazısı SignalR bağlantısını gösterir.
+
+![Dashboard](docs/ekran-goruntuleri/09-dashboard.jpg)
+
+#### Siparişler
+
+Tüm siparişler duruma göre filtrelenebilir. Durum, listeden seçilerek değiştirilir.
+
+![Siparişler](docs/ekran-goruntuleri/10-admin-siparisler.jpg)
+
+#### Ürünler
+
+Ürünler buradan eklenir, düzenlenir ve silinir. "Öne çıkan" ve "Aktif" anahtarları AJAX ile çalışır. Azalan stoklar sarı renkle gösterilir.
+
+![Ürünler](docs/ekran-goruntuleri/11-admin-urunler.jpg)
+
+#### Yorumlar
+
+Üyelerin yorumları yönetici onayladıktan sonra sitede yayınlanır. İlk sıradaki yorum onay beklemektedir.
+
+![Yorumlar](docs/ekran-goruntuleri/12-admin-yorumlar.jpg)
+
+#### Kullanıcılar
+
+Yalnızca Admin görebilir. Kullanıcı eklenir, rol atanır veya hesap pasif yapılır. Bir kullanıcının birden fazla rolü olabilir.
+
+![Kullanıcılar](docs/ekran-goruntuleri/13-admin-kullanicilar.jpg)
+
+#### Roller
+
+Yalnızca Admin görebilir. Yeni rol eklenebilir. Admin, Personel ve Uye sistem rolü olduğu için silinemez.
+
+![Roller](docs/ekran-goruntuleri/14-admin-roller.jpg)
+
+---
+
 ## Kurulum
 
 1. `UrunSatisPortali.slnx` dosyasını **Visual Studio 2026** ile açın (NuGet paketleri otomatik iner).
